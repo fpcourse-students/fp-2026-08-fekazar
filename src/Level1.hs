@@ -33,14 +33,31 @@ data Player = Player
   }
   deriving (Eq, Show)
 
+takeWord :: String -> Char -> (String, String)
+takeWord [] _ = ("", "")
+takeWord (h:t) d =
+  if h == d then ("", t)
+  else do let taken = takeWord t d in (h:(fst taken), snd taken)
+
+--mySplit :: String -> Char -> (String, String) -- First word before delimeter and the rest of the list without del
+--mySplit (h:t) d =
+--  if h == d
+
+isNumber :: String -> Bool
+isNumber x = case (readMaybe x :: Maybe Integer) of
+  Just _ -> True
+  Nothing -> False
+
 parseName :: String -> Maybe String
-parseName = todo "1.1 name"
+parseName x = do let taken = takeWord x ':' in if fst taken == "" then Nothing else Just (fst taken)
 
 parseScore :: String -> Maybe Integer
-parseScore = todo "1.1 score"
+parseScore x =
+  if isNumber x then readMaybe x
+  else do let taken = takeWord x ':' in if not $ isNumber $ snd $ taken then Nothing else (readMaybe (snd taken) :: Maybe Integer)
 
 parsePlayer :: String -> Maybe Player
-parsePlayer = todo "1.1 player"
+parsePlayer s = pure Player <*> (parseName s) <*> (parseScore s)
 
 
 -- 1.2. Точка на плоскости.
